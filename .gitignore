@@ -1,0 +1,14 @@
+.dart_tool/
+.flutter-plugins-dependencies
+build/
+*.iml
+.idea/
+.firebase/
+config/firebase.json
+android/app/google-services.json
+server/node_modules/
+server/lib/
+server/.env*
+*service-account*.json
+*firebase-adminsdk*.json
+server/.secret.local

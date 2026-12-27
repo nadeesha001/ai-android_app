@@ -1,0 +1,16 @@
+{
+  "name": "careerpilot-server",
+  "private": true,
+  "main": "lib/server.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "tsc",
+    "start": "node lib/server.js",
+    "test": "tsc && node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "firebase-admin": "^14.7.0"
+  },
+  "devDependencies": { "@types/node": "^22.0.0", "typescript": "^5.9.3" }
+}
