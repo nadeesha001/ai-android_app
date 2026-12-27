@@ -14,6 +14,13 @@ void main() {
     expect(validateEmail('a@b'), isNotNull);
     expect(validatePassword('short'), isNotNull);
     expect(validatePdf('%PDF-1.7'.codeUnits), isNull);
+    expect(
+      validatePdf([
+        ...'%PDF-'.codeUnits,
+        ...List<int>.filled(maxPdfBytes - 5, 0),
+      ]),
+      isNull,
+    );
     expect(validatePdf('hello world'.codeUnits), isNotNull);
     expect(validatePdf(List.filled(maxPdfBytes + 1, 0)), isNotNull);
   });

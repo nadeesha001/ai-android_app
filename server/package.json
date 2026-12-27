@@ -1,6 +1,7 @@
 {
   "name": "careerpilot-server",
   "private": true,
+  "type": "module",
   "main": "lib/server.js",
   "engines": { "node": ">=22" },
   "scripts": {

@@ -30,8 +30,10 @@ const GEMINI_API_KEY = env("GEMINI_API_KEY");
 const GEMINI_MODEL = env("GEMINI_MODEL", "gemini-3.8-flash");
 const PRICE = env("PRICE", "2.99");
 const CURRENCY = env("CURRENCY", "USD");
-// Render sets RENDER_EXTERNAL_URL itself.
-const PUBLIC_URL = env("PUBLIC_URL", process.env.RENDER_EXTERNAL_URL);
+const vercelHost =
+  process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
+const vercelUrl = vercelHost ? `https://${vercelHost}` : undefined;
+const PUBLIC_URL = env("PUBLIC_URL", vercelUrl);
 const paypal: PayPalConfig = {
   clientId: env("PAYPAL_CLIENT_ID"),
   secret: env("PAYPAL_CLIENT_SECRET"),
@@ -94,7 +96,7 @@ const routes: Record<string, (user: DecodedIdToken, body: Body) => Promise<objec
     const job = JOBS[String(body.jobId)];
     const pdf = Buffer.from(typeof body.pdf === "string" ? body.pdf : "", "base64");
     if (!job) throw new ApiError(400, "Choose a job role.");
-    if (!isPdf(pdf)) throw new ApiError(400, "The file must be a PDF no larger than 5 MB.");
+    if (!isPdf(pdf)) throw new ApiError(400, "The file must be a PDF no larger than 3 MB.");
     await spendAiCredit(uid);
 
     const result = await ai<Analysis>(analysisSchema, analysisPrompt(job), pdf);
@@ -259,7 +261,10 @@ function send(res: ServerResponse, status: number, type: string, body: string): 
   res.writeHead(status, { "Content-Type": `${type}; charset=utf-8` }).end(body);
 }
 
-createServer(async (req, res) => {
+export async function handleRequest(
+  req: IncomingMessage,
+  res: ServerResponse,
+): Promise<void> {
   try {
     const url = new URL(req.url ?? "/", "http://localhost");
     if (req.method === "GET" && url.pathname === "/") return send(res, 200, "text/plain", "ok");
@@ -281,4 +286,10 @@ createServer(async (req, res) => {
     const message = error instanceof ApiError ? error.message : "Something went wrong.";
     send(res, status, "application/json", JSON.stringify({ error: message }));
   }
-}).listen(Number(process.env.PORT ?? 8080), () => console.log("CareerPilot server ready"));
+}
+
+if (process.env.VERCEL !== "1") {
+  createServer(handleRequest).listen(Number(process.env.PORT ?? 8080), () =>
+    console.log("CareerPilot server ready"),
+  );
+}

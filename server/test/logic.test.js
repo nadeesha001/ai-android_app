@@ -1,9 +1,13 @@
-const test = require("node:test");
-const assert = require("node:assert");
-const l = require("../lib/logic.js");
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as l from "../lib/logic.js";
 
 test("only real PDFs within the size limit are accepted", () => {
   assert.ok(l.isPdf(Buffer.from("%PDF-1.7 body")));
+  assert.ok(l.isPdf(Buffer.concat([
+    Buffer.from("%PDF-"),
+    Buffer.alloc(l.MAX_PDF_BYTES - 5),
+  ])));
   assert.ok(!l.isPdf(Buffer.from("PK zip file")));
   assert.ok(!l.isPdf(Buffer.concat([Buffer.from("%PDF-"), Buffer.alloc(l.MAX_PDF_BYTES)])));
 });

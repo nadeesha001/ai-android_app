@@ -30,7 +30,7 @@ APK you can download from the run's page (Actions tab).
 | Part | Service | Plan |
 |---|---|---|
 | Login, database, stored CVs | Firebase Authentication and Firestore | Spark (free) |
-| Back end | Render web service | Free |
+| Back end | Vercel Functions | Hobby |
 | AI | Gemini API key from Google AI Studio | Free tier (do not link billing) |
 | Payments | PayPal developer sandbox | Free |
 
@@ -44,19 +44,26 @@ APK you can download from the run's page (Actions tab).
 5. Project settings > Service accounts > **Generate new private key**. This JSON file is a password
    for your whole project: never commit it or put it in the app.
 
-**Server on Render**
-1. Push this folder to a private GitHub repository.
-2. In Render choose **New > Blueprint** and pick the repository (it reads `render.yaml`).
-3. Enter `FIREBASE_SERVICE_ACCOUNT` (the whole JSON file as the value), `GEMINI_API_KEY`,
-   `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET`.
-4. Open the service URL. It should show `ok`.
+**Server on Vercel**
+1. Push the project to a GitHub repository and import it into Vercel.
+2. Set the Vercel project's **Root Directory** to `server`, Framework Preset to **Other**, and
+   Build Command to `npm run build`. Leave Output Directory empty. The `vercel.json` inside `server`
+   selects Singapore (`sin1`) and configures the API function.
+3. Add these Environment Variables for Preview and Production:
+   - `FIREBASE_SERVICE_ACCOUNT`: the complete Firebase service-account JSON.
+   - `GEMINI_API_KEY`: a key from Google AI Studio.
+   - `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET`: credentials for a PayPal **Sandbox** app.
+4. Deploy. Visit the deployment URL; the root page should show `ok`.
 
-Optional variables: `GEMINI_MODEL`, `PRICE`, `CURRENCY`, `PAYPAL_ENV` (`sandbox` or `live`).
+The server uses Vercel's `VERCEL_URL` automatically for the PayPal return link. Optional settings:
+`GEMINI_MODEL` (default `gemini-3.8-flash`), `PRICE` (default `2.99`), `CURRENCY` (default `USD`),
+and `PAYPAL_ENV` (set to `sandbox`; use `live` only for a real deployment). For a custom domain,
+you can set `PUBLIC_URL` to that domain with `https://`.
 
 **App**
 
-Copy `config/firebase.example.json` to `config/firebase.json`. Set `API_URL` to the Render URL (no
-trailing slash) and fill the rest from `google-services.json`:
+Copy `config/firebase.example.json` to `config/firebase.json`. Set `API_URL` to your Vercel deployment
+URL (no trailing slash) and fill the rest from `google-services.json`:
 
 | Key | Field in google-services.json |
 |---|---|
@@ -65,8 +72,9 @@ trailing slash) and fill the rest from `google-services.json`:
 | FIREBASE_SENDER_ID | project_info.project_number |
 | FIREBASE_PROJECT_ID | project_info.project_id |
 
-Do not commit `google-services.json` or a private service-account key. The Google sign-in button is
-currently hidden, so Google OAuth setup and `FIREBASE_WEB_CLIENT_ID` are not needed.
+Do not commit `config/firebase.json`, `google-services.json`, or a private service-account key.
+`API_URL` is assigned after the first Vercel deployment; it must be the same deployment used to
+serve the API.
 
 Firebase Auth and Firestore use FlutterFire plugins, which provide their Android SDK dependencies;
 the app does not add a separate native Firebase BoM or unused Analytics SDK.
@@ -75,14 +83,14 @@ Then run:
 
     flutter run --dart-define-from-file=config/firebase.json
 
-**Before a demo:** the free server sleeps after about 15 minutes idle and takes about a minute to
-wake. Open its URL a few minutes early.
+Vercel Hobby limits function request bodies to 4.5 MB. Because this app Base64-encodes PDFs before
+uploading them, the app now limits PDFs to 3 MB so requests fit within that limit.
 
 ## Architecture
 
     Flutter app --> Firebase Auth / Firestore (read own reports)
         |
-        +--> Server (Render) --> Gemini API
+        +--> Vercel Function --> Gemini API
                              --> PayPal Orders API v2
                              --> Firestore (writes reports and stored CVs)
 
@@ -93,7 +101,7 @@ wake. Open its URL a few minutes early.
 | `payments/{orderId}`, `usage/{uid}` | server only |
 
 The PDF is split into pieces that fit Firestore's 1 MiB document limit. The free 1 GB database holds
-roughly 200 full-size (5 MB) CVs, and far more typical small ones. The corrected CV is never sent to
+roughly 300 full-size (3 MB) CVs, and far more typical small ones. The corrected CV is never sent to
 the phone until the server has checked a completed PayPal capture.
 
 ## Tests
@@ -102,7 +110,7 @@ the phone until the server has checked a completed PayPal capture.
     flutter test                 # validation, demo flow, sign-in screen
 
 Manual end-to-end checklist: register; upload a CV for each job role; upload a non-CV PDF and a file
-over 5 MB; cancel a PayPal payment; pay with a sandbox buyer and tap Verify; download both PDF
+over 3 MB; cancel a PayPal payment; pay with a sandbox buyer and tap Verify; download both PDF
 designs; delete a report; delete the account.
 
 ## Known limits

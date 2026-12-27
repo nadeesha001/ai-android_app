@@ -1,6 +1,6 @@
 /** Pure rules, kept free of Firebase so they can be unit tested. */
 
-export const MAX_PDF_BYTES = 5 * 1024 * 1024;
+export const MAX_PDF_BYTES = 3 * 1024 * 1024;
 export const DAILY_AI_LIMIT = 15;
 
 export const JOBS: Record<string, string> = {

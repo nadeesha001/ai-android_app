@@ -40,8 +40,9 @@ class _NewAnalysisScreenState extends State<NewAnalysisScreen> {
   }
 
   Future<void> _analyse() async {
-    final id = await AppScope.of(context).backend
-        .analyze(_bytes!, _fileName, _jobId!);
+    final id = await AppScope.of(
+      context,
+    ).backend.analyze(_bytes!, _fileName, _jobId!);
     if (!mounted) return;
     await Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(builder: (_) => ReportScreen(reportId: id)),
@@ -66,7 +67,7 @@ class _NewAnalysisScreenState extends State<NewAnalysisScreen> {
                 ),
               ),
             ),
-          const SectionTitle('1. Choose your CV (PDF, English, up to 5 MB)'),
+          const SectionTitle('1. Choose your CV (PDF, English, up to 3 MB)'),
           OutlinedButton.icon(
             onPressed: _pick,
             icon: const Icon(Icons.picture_as_pdf),
