@@ -33,7 +33,7 @@ jobs:
           FIREBASE_CONFIG: ${{ secrets.FIREBASE_CONFIG }}
         run: |
           if [ -n "$FIREBASE_CONFIG" ]; then printf '%s' "$FIREBASE_CONFIG" > config/firebase.json
-          else cp config/firebase.example.json config/firebase.json; fi
+          else cp config/firebase.json config/firebase.json; fi
       - run: flutter build apk --release --dart-define-from-file=config/firebase.json
       - uses: actions/upload-artifact@v4
         with:
